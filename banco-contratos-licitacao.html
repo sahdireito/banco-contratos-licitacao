@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Questões OAB — Contratos e Licitação</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f1eb; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+.page-header { max-width: 780px; margin: 0 auto 2rem; }
+.tema-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; background: #1a3a6b; color: #fff; border-radius: 5px; padding: 4px 12px; margin-bottom: 0.75rem; }
+.page-title { font-size: 26px; font-weight: 800; color: #1a1a1a; line-height: 1.2; margin-bottom: 0.4rem; }
+.page-sub { font-size: 14px; color: #888; }
+.score-bar { max-width: 780px; margin: 0 auto 1.5rem; background: #fff; border-radius: 12px; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1.5rem; box-shadow: 0 1px 6px rgba(0,0,0,0.06); flex-wrap: wrap; }
+.score-item { text-align: center; }
+.score-num { font-size: 22px; font-weight: 800; color: #1a1a1a; line-height: 1; }
+.score-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.score-num.acertos { color: #3B6D11; }
+.score-num.erros { color: #A32D2D; }
+.progress-wrap { flex: 1; min-width: 120px; }
+.progress-track { background: #ede9e0; border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-fill { background: #1a3a6b; height: 8px; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+.progress-label { font-size: 12px; color: #aaa; margin-top: 4px; }
+.nav-wrap { max-width: 780px; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 6px; }
+.nav-btn { width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid #ddd; background: #fff; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; transition: all 0.15s; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { border-color: #4a7bc8; color: #1a3a6b; }
+.nav-btn.active { border-color: #1a3a6b; background: #1a3a6b; color: #fff; }
+.nav-btn.correto { border-color: #639922; background: #EAF3DE; color: #3B6D11; }
+.nav-btn.errado { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+.container { max-width: 780px; margin: 0 auto; }
+.q-card { background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: none; animation: fadeIn 0.2s ease; }
+.q-card.visible { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.q-num { font-size: 12px; font-weight: 700; background: #e6edf8; color: #1a3a6b; border-radius: 5px; padding: 4px 10px; }
+.q-exame { font-size: 12px; color: #aaa; }
+.q-titulo { font-size: 17px; font-weight: 700; color: #1a1a1a; margin-bottom: 1rem; line-height: 1.35; }
+.enunciado { font-size: 14px; line-height: 1.8; color: #444; border-left: 3px solid #1a3a6b; padding: 0.875rem 1rem; margin-bottom: 1.25rem; background: #faf9f7; border-radius: 0 8px 8px 0; }
+.comando { font-size: 14px; font-weight: 700; color: #1a3a6b; margin-bottom: 1rem; }
+.alternativas { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.25rem; }
+.alt-btn { display: flex; align-items: flex-start; gap: 13px; background: #f8f7f4; border: 1.5px solid #e5e2d9; border-radius: 10px; padding: 13px 15px; cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s; width: 100%; font-family: inherit; }
+.alt-btn:hover:not(:disabled) { border-color: #4a7bc8; background: #e6edf8; transform: translateX(2px); }
+.alt-btn:disabled { cursor: default; }
+.alt-letter { font-size: 12px; font-weight: 700; color: #aaa; width: 22px; height: 22px; min-width: 22px; border-radius: 50%; border: 1.5px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+.alt-text { font-size: 14px; line-height: 1.65; color: #333; }
+.alt-btn.correct { background: #EAF3DE; border-color: #639922; }
+.alt-btn.correct .alt-letter { background: #639922; border-color: #639922; color: #fff; }
+.alt-btn.correct .alt-text { color: #27500A; font-weight: 600; }
+.alt-btn.wrong { background: #FCEBEB; border-color: #E24B4A; }
+.alt-btn.wrong .alt-letter { background: #E24B4A; border-color: #E24B4A; color: #fff; }
+.alt-btn.wrong .alt-text { color: #791F1F; }
+.feedback { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.75; margin-bottom: 1rem; }
+.feedback.show { display: block; }
+.feedback.acerto { background: #EAF3DE; border: 1px solid #97C459; color: #27500A; }
+.feedback.erro { background: #FCEBEB; border: 1px solid #F09595; color: #791F1F; }
+.fundamento-box { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8; color: #0f1f3d; border-left: 3px solid #1a3a6b; background: #e6edf8; margin-bottom: 1rem; }
+.fundamento-box.show { display: block; }
+.fundamento-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #1a3a6b; margin-bottom: 0.6rem; }
+.caqui-box { display: none; border-radius: 10px; padding: 1rem 1.25rem; font-size: 13px; line-height: 1.8; color: #5a3e00; border-left: 3px solid #e8a000; background: #fff8e6; margin-bottom: 1rem; }
+.caqui-box.show { display: block; }
+.caqui-box h4 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #b87300; margin-bottom: 0.6rem; }
+.card-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 0.5rem; }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: transparent; border: 1.5px solid #ddd; border-radius: 8px; padding: 7px 16px; font-size: 13px; font-family: inherit; color: #666; cursor: pointer; transition: all 0.15s; display: none; }
+.btn.show { display: inline-flex; align-items: center; gap: 5px; }
+.btn.azul { border-color: #4a7bc8; color: #1a3a6b; }
+.btn.azul:hover { background: #e6edf8; }
+.btn.caqui { border-color: #e8a000; color: #b87300; }
+.btn.caqui:hover { background: #fff8e6; }
+.btn:hover { border-color: #1a3a6b; color: #1a3a6b; }
+.status-text { font-size: 12px; color: #aaa; font-style: italic; }
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; gap: 10px; }
+.pg-btn { background: #fff; border: 1.5px solid #ddd; border-radius: 9px; padding: 9px 20px; font-size: 14px; font-weight: 600; font-family: inherit; color: #555; cursor: pointer; transition: all 0.15s; }
+.pg-btn:hover { border-color: #1a3a6b; color: #1a3a6b; }
+.pg-btn:disabled { opacity: 0.3; cursor: default; }
+.pg-btn.primary { background: #1a3a6b; border-color: #1a3a6b; color: #fff; }
+.pg-btn.primary:hover { background: #122a52; }
+.pg-info { font-size: 13px; color: #aaa; }
+@media (max-width: 600px) { body { padding: 1rem 0.75rem; } .q-card { padding: 1.25rem; } .page-title { font-size: 20px; } }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="tema-badge">📌 Banco de Questões OAB — Administrativo</span>
+  <h1 class="page-title">Contratos e Licitação</h1>
+  <p class="page-sub">20 questões — Concessão, PPP e Licitações (Lei 14.133/2021), Exame de Ordem + inéditas no estilo FGV</p>
+</div>
+
+<div class="score-bar">
+  <div class="score-item"><div class="score-num" id="sc-total">0</div><div class="score-label">Respondidas</div></div>
+  <div class="score-item"><div class="score-num acertos" id="sc-acertos">0</div><div class="score-label">Acertos</div></div>
+  <div class="score-item"><div class="score-num erros" id="sc-erros">0</div><div class="score-label">Erros</div></div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 de 13 respondidas</div>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap"></div>
+<div class="container" id="questions-container"></div>
+<div class="container">
+  <div class="pagination">
+    <button class="pg-btn" id="btn-prev" onclick="navPage(-1)">← Anterior</button>
+    <span class="pg-info" id="pg-info">1 de 13</span>
+    <button class="pg-btn primary" id="btn-next" onclick="navPage(1)">Próxima →</button>
+  </div>
+</div>
+
+<script>
+const QUESTOES = [
+  {
+    num: 1, exame: "XVIII Exame de Ordem Unificado — 2015",
+    titulo: "Caducidade da Concessão — Prestação Inadequada",
+    enunciado: "Após dezenas de reclamações dos usuários do serviço de transporte metroviário, o Estado Y determinou a abertura de processo administrativo para verificar a prestação inadequada e ineficiente do serviço por parte da empresa concessionária.",
+    comando: "Caso se demonstre a inadimplência, como deverá proceder o poder público concedente?",
+    gabarito: "A",
+    alternativas: {
+      A: "Declarar, por decreto, a caducidade da concessão.",
+      B: "Declarar, por decreto, a encampação do serviço.",
+      C: "Declarar, por decreto, após lei autorizativa, a revogação da concessão.",
+      D: "Declarar, por lei, a anulação do contrato de concessão."
+    },
+    feedbacks: {
+      A: "Correta! Prestação inadequada/deficiente é hipótese expressa de caducidade (art. 38, §1º, I, Lei 8.987/95), declarada por DECRETO do poder concedente após processo administrativo com ampla defesa.",
+      B: "Incorreta. Encampação é retomada por interesse público superveniente, mediante LEI autorizativa específica e indenização PRÉVIA — não se confunde com inadimplência da concessionária.",
+      C: "Incorreta. 'Revogação' não é uma das formas de extinção previstas no art. 35 da Lei 8.987/95 para esse cenário; além disso, não existe 'revogação após lei autorizativa' na lei de concessões.",
+      D: "Incorreta. Anulação pressupõe vício de legalidade na formação do contrato/licitação, não inadimplência contratual superveniente."
+    },
+    fundamento: "Art. 38, caput e §1º, I, Lei 8.987/95 — caducidade por prestação inadequada ou deficiente do serviço, declarada por decreto após processo administrativo.",
+    caqui: "Prestação ruim do serviço = problema DA concessionária = caducidade, por decreto. Interesse público que muda o cenário = problema DO Estado = encampação, por lei."
+  },
+  {
+    num: 2, exame: "II Exame de Ordem Unificado — 2010",
+    titulo: "Caducidade por Transferência de Controle Societário",
+    enunciado: "Uma determinada empresa concessionária transfere o seu controle acionário para uma outra empresa privada, sem notificar previamente o poder concedente, parte no contrato de concessão. A nova empresa não atende às mesmas exigências técnicas, de idoneidade financeira e regularidade jurídica.",
+    comando: "Assinale a alternativa que indica a medida que o poder concedente poderá tomar.",
+    gabarito: "A",
+    alternativas: {
+      A: "Poderá o poder concedente declarar a caducidade da concessão, tendo em vista o caráter intuitu personae do contrato de concessão.",
+      B: "Poderá retomar o serviço, por motivo de interesse público, através da encampação, autorizada por lei específica, após prévio pagamento da indenização.",
+      C: "Poderá o poder concedente anular o contrato de concessão, através de decisão administrativa.",
+      D: "Nada poderá fazer, pois a transferência do controle societário é ato de gestão interna da concessionária, imune ao controle do poder concedente."
+    },
+    feedbacks: {
+      A: "Correta! A transferência de concessão ou do controle societário da concessionária SEM prévia anuência do poder concedente implica a caducidade da concessão (art. 27, Lei 8.987/95) — o contrato tem natureza intuitu personae.",
+      B: "Incorreta. Encampação exige motivo de interesse público superveniente, não descumprimento de norma pela concessionária como a falta de anuência na transferência de controle.",
+      C: "Incorreta. Não há vício na formação original do contrato que justifique anulação; o problema é superveniente (transferência sem anuência).",
+      D: "Incorreta. É exatamente o oposto: a lei condiciona expressamente essa transferência à anuência prévia do poder concedente, sob pena de caducidade."
+    },
+    fundamento: "Art. 27, Lei 8.987/95 — a transferência de concessão ou do controle societário sem prévia anuência do poder concedente implica caducidade.",
+    caqui: "Concessão é contrato de confiança (intuitu personae) — trocar o dono da empresa sem avisar o poder concedente é motivo de caducidade, mesmo sem má-fé."
+  },
+  {
+    num: 3, exame: "XXXIX Exame de Ordem Unificado — 2023",
+    titulo: "Concessão Patrocinada — Autorização Legislativa Específica",
+    enunciado: "A União divulgou que pretende realizar uma parceria público-privada, na modalidade concessão patrocinada, salientando que já ficou caracterizado que cerca de 75% (setenta e cinco por cento) da remuneração do parceiro privado deverá ser paga pela Administração.",
+    comando: "Diante dessa situação hipotética, assinale a afirmativa correta, à luz da Lei nº 11.079/2004.",
+    gabarito: "A",
+    alternativas: {
+      A: "A concessão patrocinada pretendida depende de autorização legislativa específica.",
+      B: "Acaso vença a licitação, a própria sociedade interessada poderá formalizar o respectivo contrato administrativo para implantar e gerir o objeto da parceria, sem necessidade de constituir nova sociedade.",
+      C: "A contraprestação da União no contrato em questão deverá ser realizada exclusivamente por ordem bancária.",
+      D: "Não é possível que a União preste garantia das obrigações pecuniárias contraídas pela Administração Pública."
+    },
+    feedbacks: {
+      A: "Correta! Art. 10, §3º, Lei 11.079/2004: as concessões patrocinadas em que MAIS DE 70% da remuneração do parceiro privado for paga pela Administração Pública dependem de autorização legislativa específica. Como o caso é de 75%, a autorização é exigida.",
+      B: "Incorreta. Antes da celebração do contrato, DEVE ser constituída sociedade de propósito específico (SPE), incumbida de implantar e gerir o objeto da parceria (art. 9º, Lei 11.079/2004) — a vencedora da licitação não assina diretamente.",
+      C: "Incorreta. A contraprestação pode se dar por diversos meios (ordem bancária, cessão de créditos não tributários, outorga de direitos etc.), não exclusivamente por ordem bancária.",
+      D: "Incorreta. A lei prevê expressamente a possibilidade de garantia por fundo garantidor, empresa estatal criada para essa finalidade, entre outros mecanismos — inclusive o Fundo Garantidor de Parcerias Público-Privadas (FGP), de que a própria União participa."
+    },
+    fundamento: "Art. 10, §3º, Lei 11.079/2004 — autorização legislativa específica quando a remuneração do parceiro privado for paga em mais de 70% pela Administração Pública.",
+    caqui: "Regra dos 70%: passou disso, precisa de autorização legislativa específica — é o Legislativo controlando um comprometimento fiscal grande demais pra ficar só na mão do Executivo."
+  },
+  {
+    num: 4, exame: "Questão inédita (estilo FGV)",
+    titulo: "Contrato de Concessão — Cláusulas Essenciais",
+    enunciado: "Um Estado está elaborando a minuta de um contrato de concessão de serviço público de saneamento básico, precedido de execução de obra pública.",
+    comando: "Sobre as cláusulas que esse contrato deve obrigatoriamente conter, à luz da Lei 8.987/95, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "Por se tratar de serviço técnico e não de interesse direto do usuário, o contrato pode dispensar cláusula sobre os direitos e deveres dos usuários.",
+      B: "Como o contrato envolve execução de obra pública, a exigência de garantia do fiel cumprimento das obrigações relativas às obras é facultativa, a critério da concessionária.",
+      C: "Além das cláusulas essenciais gerais (objeto, prazo, tarifa etc.), por envolver execução de obra pública, o contrato deverá adicionalmente estipular os cronogramas físico-financeiros das obras e exigir garantia do fiel cumprimento das obrigações relativas a elas.",
+      D: "O foro para solução de divergências contratuais não pode ser objeto de cláusula contratual, sendo sempre fixado por lei federal específica para cada concessão."
+    },
+    feedbacks: {
+      A: "Incorreta. Os direitos e deveres dos usuários para obtenção e utilização do serviço são cláusula essencial expressa (art. 23, VI, Lei 8.987/95), em qualquer tipo de serviço concedido.",
+      B: "Incorreta. É exatamente o oposto: quando há obra pública vinculada, a exigência de garantia do fiel cumprimento das obrigações relativas às obras é OBRIGATÓRIA, não facultativa (art. 23, parágrafo único, II).",
+      C: "Correta! Art. 23, parágrafo único, Lei 8.987/95: contratos de concessão precedidos de obra pública devem, ADICIONALMENTE às cláusulas essenciais gerais, estipular cronogramas físico-financeiros e exigir garantia de fiel cumprimento das obrigações relativas às obras.",
+      D: "Incorreta. O foro e o modo amigável de solução das divergências contratuais é, ele próprio, uma cláusula essencial do contrato (art. 23, XV) — não é fixado por lei federal específica para cada caso."
+    },
+    fundamento: "Art. 23, caput e parágrafo único, Lei 8.987/95 — cláusulas essenciais gerais e adicionais quando há obra pública vinculada.",
+    caqui: "Toda concessão tem 15 cláusulas essenciais padrão (art. 23). Se tiver obra pública junto, soma mais duas: cronograma físico-financeiro e garantia de execução da obra."
+  },
+  {
+    num: 5, exame: "Questão inédita (estilo FGV)",
+    titulo: "Subconcessão",
+    enunciado: "Uma concessionária de rodovia pretende repassar a exploração de parte do trecho concedido a uma subconcessionária, mediante autorização prevista no próprio contrato de concessão original.",
+    comando: "Sobre a subconcessão, à luz da Lei 8.987/95, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A subconcessão independe de qualquer autorização do poder concedente, bastando previsão no contrato original entre concessionária e subconcessionária.",
+      B: "A subconcessão dispensa licitação, por se tratar de mero desdobramento de contrato já licitado anteriormente.",
+      C: "O subconcessionário não se sub-roga em nenhum direito ou obrigação da subconcedente, permanecendo esta como única responsável perante o poder concedente e os usuários.",
+      D: "A subconcessão exige autorização EXPRESSA do poder concedente e sua outorga será sempre precedida de concorrência, sub-rogando-se o subconcessionário nos direitos e obrigações da subconcedente dentro dos limites da subconcessão."
+    },
+    feedbacks: {
+      A: "Incorreta. A subconcessão exige autorização EXPRESSA do poder concedente, não bastando previsão contratual entre as partes privadas.",
+      B: "Incorreta. A outorga de subconcessão SEMPRE será precedida de concorrência — não há dispensa de licitação nesse caso.",
+      C: "Incorreta. É exatamente o oposto: o subconcessionário se SUB-ROGA em todos os direitos e obrigações da subconcedente, dentro dos limites da subconcessão.",
+      D: "Correta! É admitida a subconcessão, nos termos previstos no contrato de concessão, desde que expressamente autorizada pelo poder concedente. A outorga será sempre precedida de concorrência, e o subconcessionário se sub-roga nos direitos e obrigações da subconcedente."
+    },
+    fundamento: "Lei 8.987/95 — regras da subconcessão: autorização expressa do poder concedente, concorrência obrigatória e sub-rogação de direitos/obrigações.",
+    caqui: "Subconcessão tem 3 requisitos que não podem faltar: previsão no contrato + autorização expressa do poder concedente + concorrência. Faltou um, não vale."
+  },
+  {
+    num: 6, exame: "Questão inédita (estilo FGV)",
+    titulo: "Parceria Público-Privada — Modalidades",
+    enunciado: "Um Município pretende celebrar um contrato de prestação de serviços de manutenção de um centro administrativo, sendo a própria Administração Pública a usuária direta do serviço, e o contrato envolverá também o fornecimento e instalação de equipamentos de climatização.",
+    comando: "Segundo a Lei 11.079/2004, esse contrato, para configurar PPP, deverá ser celebrado na modalidade:",
+    gabarito: "B",
+    alternativas: {
+      A: "Concessão comum, já que não há cobrança de tarifa dos usuários.",
+      B: "Concessão administrativa, já que a Administração Pública é a usuária direta ou indireta do serviço, ainda que envolva execução de obra ou fornecimento e instalação de bens.",
+      C: "Concessão patrocinada, por envolver contraprestação pecuniária do parceiro público.",
+      D: "Permissão de serviço público, por se tratar de contrato de adesão precário e revogável unilateralmente."
+    },
+    feedbacks: {
+      A: "Incorreta. A concessão comum é excluída expressamente do conceito de PPP; além disso, esse cenário (Administração como usuária direta) se encaixa exatamente na definição legal de concessão administrativa.",
+      B: "Correta! Concessão administrativa é o contrato de prestação de serviços de que a Administração Pública seja a usuária direta ou indireta, ainda que envolva execução de obra ou fornecimento e instalação de bens — exatamente o cenário descrito.",
+      C: "Incorreta. Concessão patrocinada pressupõe tarifa cobrada dos USUÁRIOS (terceiros), complementada por contraprestação pública — aqui não há usuário externo, a própria Administração é a usuária.",
+      D: "Incorreta. Permissão de serviço público é instituto diverso da PPP, regido pela Lei 8.987/95, não pela Lei 11.079/2004."
+    },
+    fundamento: "Art. 2º, §2º, Lei 11.079/2004 — conceito de concessão administrativa.",
+    caqui: "A pergunta-chave para distinguir patrocinada de administrativa: TEM usuário externo pagando tarifa? Se sim, patrocinada. Se quem usa é a própria Administração, administrativa."
+  },
+  {
+    num: 7, exame: "Questão inédita (estilo FGV)",
+    titulo: "PPP — Vedações à Celebração",
+    enunciado: "Um Estado pretende celebrar contrato de parceria público-privada cujo objeto único seria o fornecimento e a instalação de equipamentos de informática para os órgãos da Administração, com valor estimado de R$ 15.000.000,00 e prazo de vigência de 6 anos.",
+    comando: "Sobre a viabilidade dessa contratação como PPP, à luz da Lei 11.079/2004, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A contratação é plenamente viável como PPP, pois atende aos requisitos de valor mínimo e prazo mínimo.",
+      B: "A contratação é inviável apenas porque o prazo de 6 anos é insuficiente, sendo necessário no mínimo 10 anos.",
+      C: "A contratação é inviável apenas porque o valor de R$ 15.000.000,00 é insuficiente, sendo necessário no mínimo R$ 20.000.000,00.",
+      D: "A contratação é inviável como PPP, pois é vedada a celebração de PPP que tenha como objeto único o fornecimento e instalação de equipamentos, ainda que atendidos os requisitos de valor e prazo."
+    },
+    feedbacks: {
+      A: "Incorreta. Mesmo atendendo valor (acima de R$ 10 milhões) e prazo (acima de 5 anos), a contratação está vedada por seu OBJETO: fornecimento e instalação de equipamentos como objeto único.",
+      B: "Incorreta. O prazo mínimo é de 5 anos, não 10 — o prazo de 6 anos, isoladamente, atenderia ao requisito legal. O problema está no objeto, não no prazo.",
+      C: "Incorreta. O valor mínimo atual é R$ 10.000.000,00 (não mais R$ 20 milhões, reduzido pela Lei 13.529/2017) — os R$ 15 milhões atenderiam ao requisito de valor. O problema está no objeto, não no valor.",
+      D: "Correta! É vedada a celebração de PPP que tenha como OBJETO ÚNICO o fornecimento de mão de obra, o fornecimento e instalação de equipamentos, ou a execução de obra pública — independentemente de atender aos requisitos de valor e prazo (art. 2º, §4º, III, Lei 11.079/2004)."
+    },
+    fundamento: "Art. 2º, §4º, Lei 11.079/2004 — vedações cumulativas à celebração de PPP: valor mínimo, prazo mínimo e objeto (vedado ser único fornecimento de mão de obra/equipamentos/obra pública).",
+    caqui: "PPP tem 3 vedações que funcionam de forma independente — basta UMA se aplicar pra travar o contrato. Aqui o valor e o prazo até passariam, mas o objeto (só equipamento) já barra sozinho."
+  },
+  {
+    num: 8, exame: "Questão inédita (estilo FGV)",
+    titulo: "Sociedade de Propósito Específico (SPE)",
+    enunciado: "Vencido o certame licitatório para uma PPP, a Administração Pública, para agilizar o início da execução, pretende autorizar que ela própria detenha a maioria do capital votante da sociedade que implantará e gerirá o objeto da parceria.",
+    comando: "Sobre essa pretensão, à luz da Lei 11.079/2004, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "É plenamente possível, desde que autorizado expressamente no edital de licitação.",
+      B: "É vedado à Administração Pública ser titular da maioria do capital votante da sociedade de propósito específico.",
+      C: "É possível, mas apenas nas concessões administrativas, sendo vedado nas concessões patrocinadas.",
+      D: "É possível, desde que a participação acionária seja transferida a terceiros no prazo de até 2 anos da constituição da sociedade."
+    },
+    feedbacks: {
+      A: "Incorreta. A vedação é absoluta e não comporta essa exceção por previsão editalícia — a lei veda categoricamente essa titularidade.",
+      B: "Correta! Fica vedado à Administração Pública ser titular da maioria do capital votante das sociedades de propósito específico, mantendo a natureza privada preponderante da SPE.",
+      C: "Incorreta. A vedação vale para AMBAS as modalidades de PPP (patrocinada e administrativa), sem essa distinção.",
+      D: "Incorreta. Não existe essa exceção temporária na lei — a vedação é permanente enquanto durar a SPE."
+    },
+    fundamento: "Lei 11.079/2004 — vedação à Administração Pública deter a maioria do capital votante da sociedade de propósito específico.",
+    caqui: "SPE é uma sociedade PRIVADA que executa a parceria — o Poder Público pode até participar (minoritariamente), mas nunca pode ser majoritário no capital votante, senão desnatura o modelo."
+  },
+  {
+    num: 9, exame: "Questão inédita (estilo FGV)",
+    titulo: "Garantias em Contrato de PPP",
+    enunciado: "Em um contrato de parceria público-privada, o parceiro privado pretende que as obrigações pecuniárias assumidas pela Administração Pública sejam garantidas por uma instituição financeira internacional, com quem não há qualquer vínculo de controle pelo Poder Público.",
+    comando: "Sobre a viabilidade jurídica dessa garantia, à luz da Lei 11.079/2004, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "É viável: a garantia prestada por organismos internacionais ou instituições financeiras é mecanismo expressamente admitido pela lei para garantir as obrigações pecuniárias da Administração Pública em contratos de PPP.",
+      B: "É inviável: a lei somente admite garantias prestadas por fundos especiais ou empresas estatais criadas especificamente para essa finalidade.",
+      C: "É inviável: apenas a vinculação de receitas públicas pode garantir obrigações pecuniárias em contratos de PPP.",
+      D: "É viável, mas apenas se a instituição financeira for controlada, direta ou indiretamente, pelo Poder Público brasileiro."
+    },
+    feedbacks: {
+      A: "Correta! Entre os mecanismos de garantia das obrigações pecuniárias da Administração Pública está a garantia prestada por organismos internacionais ou instituições financeiras — dispositivo incluído pela reforma legislativa de 2021.",
+      B: "Incorreta. A lista de garantias é mais ampla, incluindo também vinculação de receitas, seguro-garantia e garantia por organismos internacionais/instituições financeiras.",
+      C: "Incorreta. A vinculação de receitas é apenas UM dos mecanismos possíveis, não o único.",
+      D: "Incorreta. Não há essa exigência de controle pelo Poder Público brasileiro — pelo contrário, a lógica é justamente abrir a possibilidade de garantias externas e independentes."
+    },
+    fundamento: "Lei 11.079/2004 (com a inclusão do inciso IV pela reforma legislativa de 2021) — rol de garantias das obrigações pecuniárias da Administração Pública em contratos de PPP.",
+    caqui: "As garantias de PPP não são só 'internas' (fundo, vinculação de receita) — desde 2021 também podem vir de fora: organismo internacional ou instituição financeira, ampliando as fontes de segurança pro parceiro privado."
+  },
+  {
+    num: 10, exame: "Questão inédita (estilo FGV)",
+    titulo: "Contraprestação da Administração Pública em PPP",
+    enunciado: "Em um contrato de PPP para construção e gestão de uma escola pública, a obra foi concluída, mas o serviço educacional ainda não foi efetivamente disponibilizado à população, por pendências de mobiliário e contratação de pessoal.",
+    comando: "Sobre a possibilidade de a Administração Pública iniciar o pagamento da contraprestação ao parceiro privado nesse momento, à luz da Lei 11.079/2004, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A contraprestação pode começar a ser paga assim que a obra estiver concluída, independentemente da disponibilização efetiva do serviço.",
+      B: "A contraprestação deve ser paga integralmente já na assinatura do contrato, como forma de viabilizar o investimento inicial do parceiro privado.",
+      C: "A contraprestação da Administração Pública será obrigatoriamente precedida da disponibilização do serviço objeto do contrato de PPP — a obra pronta, por si só, não autoriza o pagamento.",
+      D: "A contraprestação é sempre devida por etapas fixas de tempo, independentemente de qualquer evento vinculado à disponibilização do serviço."
+    },
+    feedbacks: {
+      A: "Incorreta. A lei exige a disponibilização EFETIVA do serviço, não apenas a conclusão física da obra — mobiliário e pessoal pendentes significam que o serviço ainda não está disponível ao usuário.",
+      B: "Incorreta. É exatamente o oposto: a contraprestação NUNCA pode anteceder a disponibilização do serviço; pagar na assinatura do contrato violaria essa regra central da lei.",
+      C: "Correta! A contraprestação da Administração Pública será obrigatoriamente precedida da disponibilização do serviço objeto do contrato de parceria público-privada — é regra que protege o erário de pagar por algo que a população ainda não usufrui.",
+      D: "Incorreta. A lei vincula o pagamento à disponibilização do serviço (ou de parcela fruível dele), não a um cronograma fixo desvinculado da prestação efetiva."
+    },
+    fundamento: "Lei 11.079/2004 — a contraprestação pública é obrigatoriamente precedida da disponibilização do serviço, ressalvada a hipótese de pagamento por parcela fruível.",
+    caqui: "Regra de ouro da PPP: primeiro o serviço fica disponível pra população, DEPOIS o dinheiro público começa a fluir. Obra pronta sem serviço funcionando ainda não libera pagamento."
+  },
+  {
+    num: 11, exame: "Questão inédita (estilo FGV)",
+    titulo: "Extinção da Concessão — Rescisão por Iniciativa da Concessionária",
+    enunciado: "Uma concessionária de serviço público de distribuição de água entende que o poder concedente vem descumprindo reiteradamente obrigações contratuais essenciais, o que estaria inviabilizando a adequada prestação do serviço.",
+    comando: "Sobre a medida cabível à concessionária nessa hipótese, à luz da Lei 8.987/95, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A concessionária pode simplesmente suspender a prestação do serviço até que o poder concedente regularize a situação, por aplicação do princípio da exceção de contrato não cumprido.",
+      B: "O contrato de concessão poderá ser rescindido por iniciativa da concessionária, no caso de descumprimento das normas contratuais pelo poder concedente, mediante ação judicial especialmente intentada para esse fim.",
+      C: "A concessionária pode declarar, por ato próprio, a caducidade do contrato, já que a inadimplência é do poder concedente.",
+      D: "A concessionária não possui qualquer via jurídica para reagir ao descumprimento contratual pelo poder concedente, dado o princípio da continuidade do serviço público."
+    },
+    feedbacks: {
+      A: "Incorreta. Ao contrário dos contratos privados, nos contratos administrativos a exceção de contrato não cumprido tem aplicação mitigada — o serviço público deve continuar sendo prestado, sob pena de prejudicar os usuários, que não têm relação com o descumprimento do poder concedente.",
+      B: "Correta! O contrato de concessão poderá ser rescindido por iniciativa da concessionária, no caso de descumprimento das normas contratuais pelo poder concedente, mediante AÇÃO JUDICIAL especialmente intentada para esse fim — é a via processual adequada.",
+      C: "Incorreta. Caducidade é prerrogativa exclusiva do PODER CONCEDENTE contra a concessionária inadimplente — nunca o contrário, e nunca por ato próprio e unilateral da concessionária.",
+      D: "Incorreta. Existe sim via jurídica: a rescisão judicial, prevista expressamente na lei, ainda que a concessionária não possa simplesmente parar de prestar o serviço por conta própria."
+    },
+    fundamento: "Lei 8.987/95 — rescisão do contrato de concessão por iniciativa da concessionária, mediante ação judicial, em caso de descumprimento contratual pelo poder concedente.",
+    caqui: "Quem descumpriu manda: se é a concessionária, o poder concedente declara caducidade por decreto (rápido). Se é o poder concedente, a concessionária precisa ir à Justiça (rescisão judicial) — ela não pode 'se vingar' sozinha parando o serviço."
+  },
+  {
+    num: 12, exame: "Questão inédita (estilo FGV)",
+    titulo: "Permissão de Serviço Público",
+    enunciado: "Um Município pretende delegar a exploração de um serviço de transporte coletivo alternativo mediante permissão, e não concessão.",
+    comando: "Sobre a natureza jurídica da permissão de serviço público, à luz da Lei 8.987/95, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A permissão deve ser formalizada por meio de contrato de concessão simplificado, com as mesmas garantias de estabilidade da concessão comum.",
+      B: "A permissão, uma vez outorgada, gera direito adquirido à sua manutenção, não podendo ser revogada unilateralmente pelo poder concedente.",
+      C: "A permissão dispensa licitação, por se tratar de delegação mais simples e de menor complexidade que a concessão.",
+      D: "A permissão de serviço público será formalizada mediante contrato de adesão, que observará os termos da lei, das demais normas pertinentes e do edital de licitação, inclusive quanto à precariedade e à revogabilidade unilateral do contrato pelo poder concedente."
+    },
+    feedbacks: {
+      A: "Incorreta. A permissão é formalizada por CONTRATO DE ADESÃO, categoria própria, e não por 'concessão simplificada' — e é marcada justamente pela PRECARIEDADE, ao contrário da concessão.",
+      B: "Incorreta. É exatamente o oposto: a permissão é marcada pela PRECARIEDADE e REVOGABILIDADE UNILATERAL pelo poder concedente — não gera esse tipo de estabilidade.",
+      C: "Incorreta. A permissão também exige licitação prévia, como a concessão — não há dispensa por menor complexidade.",
+      D: "Correta! A permissão de serviço público será formalizada mediante contrato de adesão, que observará os termos da lei, das demais normas pertinentes e do edital de licitação, inclusive quanto à precariedade e à revogabilidade unilateral do contrato pelo poder concedente."
+    },
+    fundamento: "Lei 8.987/95 — natureza da permissão de serviço público: contrato de adesão, precário e revogável unilateralmente.",
+    caqui: "Concessão é mais 'firme e estável'; permissão é precária por natureza — o poder concedente pode revogar de forma unilateral, sem as mesmas amarras da concessão."
+  },
+  {
+    num: 13, exame: "Questão inédita (estilo FGV)",
+    titulo: "Licitações — Âmbito de Aplicação da Lei 14.133/2021",
+    enunciado: "Um órgão público pretende celebrar contrato de locação de um imóvel para instalação de uma nova secretaria, bem como contratar serviços de tecnologia da informação para modernizar seu sistema interno.",
+    comando: "Sobre a aplicação da Lei 14.133/2021 a essas contratações, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "A Lei 14.133/2021 aplica-se a ambas as contratações, já que seu art. 2º expressamente inclui locação e contratações de tecnologia da informação e comunicação entre suas hipóteses de incidência.",
+      B: "A Lei 14.133/2021 aplica-se apenas à contratação de TI, já que locação de imóveis é regida por lei civil específica, estando fora do alcance da lei de licitações.",
+      C: "Nenhuma das duas contratações se submete à Lei 14.133/2021, por não se tratarem de compra ou obra pública, únicas hipóteses de incidência da lei.",
+      D: "A locação só se submete à Lei 14.133/2021 se o valor do aluguel anual superar R$ 10.000.000,00 (dez milhões de reais)."
+    },
+    feedbacks: {
+      A: "Correta! O art. 2º da Lei 14.133/2021 aplica-se expressamente a: alienação e concessão de direito real de uso de bens, compra, LOCAÇÃO, concessão/permissão de uso de bens públicos, prestação de serviços, obras/serviços de engenharia e contratações de TECNOLOGIA DA INFORMAÇÃO E COMUNICAÇÃO — cobrindo ambas as hipóteses do enunciado.",
+      B: "Incorreta. A locação está expressamente incluída no rol do art. 2º, III — é pegadinha clássica achar que ficou de fora.",
+      C: "Incorreta. O rol do art. 2º é muito mais amplo que apenas 'compra ou obra pública' — inclui sete hipóteses distintas, cobrindo praticamente toda contratação da Administração.",
+      D: "Incorreta. Não há esse patamar de valor mínimo para a incidência da lei sobre locação — a lei se aplica independentemente do valor envolvido."
+    },
+    fundamento: "Art. 2º, Lei 14.133/2021 — hipóteses de incidência da lei, incluindo locação (inciso III) e contratações de TIC (inciso VII).",
+    caqui: "Decore os 7 incisos do art. 2º com a lógica: praticamente TUDO que a Administração contrata está lá — alienar, comprar, alugar, ceder uso de bem público, contratar serviço, fazer obra, contratar TI."
+  },
+  {
+    num: 14, exame: "Questão inédita (estilo FGV)",
+    titulo: "Licitações — Contratações Excluídas do Regime Geral",
+    enunciado: "Uma empresa pública federal, que possui lei específica própria regulando suas licitações e contratos, pretende celebrar um contrato de fornecimento de insumos industriais.",
+    comando: "Sobre a aplicação da Lei 14.133/2021 a essa contratação, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A Lei 14.133/2021 se aplica obrigatoriamente, já que toda empresa pública federal está sujeita ao regime geral de licitações, sem exceções.",
+      B: "A Lei 14.133/2021 nunca se aplica a empresas públicas, independentemente de possuírem legislação própria.",
+      C: "Não se subordinam ao regime da Lei 14.133/2021 as contratações sujeitas a normas previstas em legislação própria — o que abrange, por exemplo, as licitações de estatais regidas pela Lei 13.303/2016.",
+      D: "A aplicação da Lei 14.133/2021 depende exclusivamente do valor do contrato, sendo irrelevante a existência de legislação própria para a entidade."
+    },
+    feedbacks: {
+      A: "Incorreta. O art. 3º, II, da Lei 14.133/2021 exclui expressamente do regime geral as contratações sujeitas a normas previstas em legislação própria — que é exatamente o caso de estatais com o 'Estatuto das Estatais'.",
+      B: "Incorreta. A afirmação é excessivamente ampla; a exclusão depende de haver legislação própria específica regendo aquela contratação — não é uma exclusão automática de toda e qualquer empresa pública.",
+      C: "Correta! Art. 3º, II, Lei 14.133/2021: não se subordinam ao regime da lei as contratações sujeitas a normas previstas em legislação própria — caso típico das estatais regidas pela Lei 13.303/2016.",
+      D: "Incorreta. O critério de exclusão do art. 3º não é o valor do contrato, mas sim a existência (ou não) de legislação própria aplicável à entidade/contratação."
+    },
+    fundamento: "Art. 3º, II, Lei 14.133/2021 — exclusão das contratações sujeitas a legislação própria, como as regidas pela Lei 13.303/2016 (estatais).",
+    caqui: "A Lei 14.133/2021 é a regra geral, mas não é universal: quem já tem lei específica própria (como as estatais, com a Lei 13.303) segue a lei específica, não a lei geral de licitações."
+  },
+  {
+    num: 15, exame: "Questão inédita (estilo FGV)",
+    titulo: "Benefícios de ME/EPP nas Licitações — Limite de Valor",
+    enunciado: "Um Município abriu licitação para contratação de obra de engenharia cujo valor estimado é significativamente superior à receita bruta máxima admitida para enquadramento como empresa de pequeno porte. Uma EPP pretende participar do certame invocando os benefícios da LC 123/2006.",
+    comando: "Sobre a aplicabilidade desses benefícios nessa licitação, à luz da Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "Os benefícios se aplicam integralmente, já que toda EPP tem direito a eles em qualquer licitação, independentemente do valor do objeto.",
+      B: "No caso de contratação de obras e serviços de engenharia, os benefícios da LC 123/2006 não se aplicam às licitações cujo valor estimado for superior à receita bruta máxima admitida para enquadramento como empresa de pequeno porte.",
+      C: "Os benefícios se aplicam, mas apenas pela metade do percentual normalmente concedido, quando o valor da licitação superar o teto de EPP.",
+      D: "A limitação de valor só se aplica a bens e serviços em geral, nunca a obras e serviços de engenharia, que sempre garantem os benefícios de ME/EPP."
+    },
+    feedbacks: {
+      A: "Incorreta. A lei prevê expressamente uma exceção justamente para esse cenário de valor elevado — os benefícios não são incondicionais.",
+      B: "Correta! No caso de contratação de obras e serviços de engenharia, os benefícios da LC 123/2006 não se aplicam às licitações cujo valor estimado for superior à receita bruta máxima admitida para enquadramento como EPP (art. 4º, §1º, II, Lei 14.133/2021).",
+      C: "Incorreta. Não há essa regra de 'redução pela metade' — os benefícios simplesmente NÃO se aplicam nesse cenário de valor elevado, é tudo ou nada.",
+      D: "Incorreta. É exatamente o oposto do enunciado: a limitação de valor se aplica tanto a bens/serviços em geral (inciso I) quanto a obras e serviços de engenharia (inciso II), cada um com seu próprio limite de referência."
+    },
+    fundamento: "Art. 4º, §1º, I e II, Lei 14.133/2021 — limitação dos benefícios de ME/EPP conforme o valor estimado da licitação.",
+    caqui: "Benefício de ME/EPP não é 'cheque em branco': se o item da licitação (ou a obra) passa do teto de faturamento de EPP, o benefício simplesmente não se aplica àquele item específico."
+  },
+  {
+    num: 16, exame: "Questão inédita (estilo FGV)",
+    titulo: "Agentes Públicos — Requisitos para Atuação em Licitações",
+    enunciado: "A autoridade máxima de um órgão público pretende designar um servidor para atuar como agente de licitações e contratos. Esse servidor é cônjuge de um sócio de empresa que contrata habitualmente com aquele órgão.",
+    comando: "Sobre a possibilidade dessa designação, à luz da Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "D",
+    alternativas: {
+      A: "A designação é válida, desde que o servidor se abstenha de participar apenas dos processos que envolvam diretamente aquela empresa específica.",
+      B: "A designação é válida sem qualquer restrição, já que a lei não trata de vínculos familiares dos agentes públicos designados.",
+      C: "A designação é válida, desde que o servidor seja efetivo dos quadros permanentes da Administração, requisito que supera qualquer outro impedimento.",
+      D: "A designação não pode ocorrer: é requisito para a designação que o agente público não seja cônjuge ou companheiro de licitantes ou contratados habituais da Administração, nem tenha com eles vínculo de parentesco, colateral ou por afinidade, até o terceiro grau."
+    },
+    feedbacks: {
+      A: "Incorreta. O impedimento não é apenas para processos específicos envolvendo aquela empresa — é um requisito prévio e geral para a própria designação do agente na área de licitações e contratos.",
+      B: "Incorreta. A lei trata expressamente desse vínculo como requisito NEGATIVO para a designação — não é omissa nesse ponto.",
+      C: "Incorreta. Ser servidor efetivo é apenas UM dos três requisitos cumulativos (art. 7º, I a III) — não supera nem substitui os demais, incluindo a ausência de vínculo com licitantes/contratados habituais.",
+      D: "Correta! É requisito para a designação que o agente NÃO seja cônjuge ou companheiro de licitantes ou contratados habituais da Administração, nem tenha vínculo de parentesco (colateral ou por afinidade, até o 3º grau) ou de natureza técnica, comercial, econômica, financeira, trabalhista e civil com eles."
+    },
+    fundamento: "Art. 7º, III, Lei 14.133/2021 — requisito negativo para designação de agentes públicos em licitações e contratos.",
+    caqui: "Os 3 requisitos do agente de licitação: (1) preferencialmente efetivo/empregado permanente; (2) formação/atribuição compatível; (3) SEM vínculo (familiar até 3º grau ou econômico/técnico) com licitantes ou contratados habituais."
+  },
+  {
+    num: 17, exame: "Questão inédita (estilo FGV)",
+    titulo: "Segregação de Funções",
+    enunciado: "Em determinado órgão público, a autoridade competente pretende designar o mesmo servidor para elaborar o edital de uma licitação e, simultaneamente, integrar a comissão que julgará as propostas apresentadas no mesmo certame.",
+    comando: "Sobre essa designação, à luz do princípio da segregação de funções previsto na Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A designação é válida, pois a lei não veda a acumulação de funções dentro do mesmo processo licitatório, desde que o servidor seja efetivo.",
+      B: "A autoridade deve observar o princípio da segregação de funções, sendo vedada a designação do mesmo agente público para atuação simultânea em funções mais suscetíveis a riscos, de modo a reduzir a possibilidade de ocultação de erros e de ocorrência de fraudes.",
+      C: "A vedação à acumulação de funções só se aplica aos órgãos de controle interno, não alcançando os agentes diretamente envolvidos na condução da licitação.",
+      D: "A segregação de funções é recomendação de boas práticas de governança, sem previsão expressa na Lei 14.133/2021, servindo apenas como orientação doutrinária."
+    },
+    feedbacks: {
+      A: "Incorreta. A lei veda expressamente essa acumulação quando as funções forem mais suscetíveis a riscos — é exatamente o cenário descrito (quem elabora o edital não deveria também julgar).",
+      B: "Correta! A autoridade deve observar o princípio da segregação de funções, sendo vedada a designação do mesmo agente público para atuação simultânea em funções mais suscetíveis a riscos, reduzindo a possibilidade de ocultação de erros e fraudes.",
+      C: "Incorreta. É exatamente o oposto: essas regras se aplicam também — e principalmente — aos agentes diretamente envolvidos na condução da licitação, além de se estenderem aos órgãos de assessoramento jurídico e de controle interno.",
+      D: "Incorreta. A segregação de funções tem previsão EXPRESSA na Lei 14.133/2021, não sendo mera recomendação doutrinária."
+    },
+    fundamento: "Lei 14.133/2021 — princípio da segregação de funções, vedando a acumulação de funções suscetíveis a risco pelo mesmo agente.",
+    caqui: "Quem escreve o edital não deve ser quem julga a proposta — separar essas funções é o que reduz o risco de fraude e erro escondido. É controle interno básico."
+  },
+  {
+    num: 18, exame: "Questão inédita (estilo FGV)",
+    titulo: "Agente de Contratação x Comissão de Contratação",
+    enunciado: "Em uma licitação envolvendo bens de natureza especial, a Administração optou por substituir o agente de contratação por uma comissão, formada por 3 (três) membros. Um dos membros discordou de determinada decisão tomada pela comissão, registrando sua posição individual divergente, devidamente fundamentada, em ata.",
+    comando: "Sobre a responsabilidade dos membros da comissão nesse cenário, à luz da Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "A",
+    alternativas: {
+      A: "Os membros da comissão respondem solidariamente pelos atos praticados pela comissão, ressalvado o membro que expressou posição individual divergente fundamentada e registrada em ata.",
+      B: "Cada membro responde exclusivamente por seus próprios atos individuais, não havendo qualquer responsabilidade solidária entre os integrantes da comissão.",
+      C: "O registro da divergência em ata não exime nenhum dos membros de responsabilidade solidária, servindo apenas como registro histórico do processo.",
+      D: "A comissão de contratação só pode ser composta por 5 (cinco) membros ou mais, sendo inválida a formação com apenas 3 (três) integrantes."
+    },
+    feedbacks: {
+      A: "Correta! Os membros da comissão de contratação respondem SOLIDARIAMENTE pelos atos praticados pela comissão, RESSALVADO o membro que expressar posição individual divergente fundamentada e registrada em ata na reunião em que a decisão foi tomada.",
+      B: "Incorreta. A regra geral É de responsabilidade solidária entre os membros — a exceção (que afasta essa solidariedade) é justamente registrar a divergência fundamentada em ata.",
+      C: "Incorreta. É exatamente o oposto: o registro da divergência fundamentada em ata TEM efeito jurídico — exime o membro divergente da responsabilidade solidária pelos atos praticados pela comissão.",
+      D: "Incorreta. O número mínimo de membros da comissão de contratação é de 3 (três), não havendo exigência de 5 ou mais — a formação descrita no enunciado é válida."
+    },
+    fundamento: "Lei 14.133/2021 — comissão de contratação com no mínimo 3 membros, responsabilidade solidária ressalvada a divergência fundamentada registrada em ata.",
+    caqui: "Comissão de contratação = responsabilidade em grupo (solidária) por padrão. A única saída individual é discordar por escrito, com fundamento, registrado em ata — aí sim, cada um responde pelo que assinou."
+  },
+  {
+    num: 19, exame: "Questão inédita (estilo FGV)",
+    titulo: "Vedações ao Agente Público de Licitações",
+    enunciado: "Um agente de contratação, no exercício de suas funções, passou a exigir de licitantes estrangeiros condições comerciais diferenciadas em relação aos licitantes brasileiros, inclusive quanto à moeda e ao local de pagamento, sem que houvesse qualquer autorização legal para esse tratamento diferenciado.",
+    comando: "Sobre a conduta desse agente, à luz da Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "C",
+    alternativas: {
+      A: "A conduta é regular, pois cabe ao agente de contratação decidir livremente sobre condições comerciais aplicáveis a empresas estrangeiras.",
+      B: "A conduta só seria vedada se envolvesse financiamento de agência internacional, hipótese não mencionada no enunciado.",
+      C: "A conduta é vedada: é proibido ao agente público estabelecer tratamento diferenciado de natureza comercial, legal, trabalhista, previdenciária ou qualquer outra entre empresas brasileiras e estrangeiras, inclusive quanto a moeda, modalidade e local de pagamento, mesmo quando envolvido financiamento de agência internacional.",
+      D: "A conduta é vedada apenas em relação à moeda de pagamento, sendo lícita a diferenciação quanto ao local de pagamento."
+    },
+    feedbacks: {
+      A: "Incorreta. A lei veda expressamente esse tipo de tratamento diferenciado, não havendo margem de livre decisão do agente nesse ponto.",
+      B: "Incorreta. É exatamente o oposto: a vedação persiste MESMO quando envolvido financiamento de agência internacional — a lei reforça que essa hipótese não abre exceção.",
+      C: "Correta! É vedado ao agente público estabelecer tratamento diferenciado de natureza comercial, legal, trabalhista, previdenciária ou qualquer outra entre empresas brasileiras e estrangeiras, inclusive quanto a moeda, modalidade e local de pagamento, mesmo quando envolvido financiamento de agência internacional.",
+      D: "Incorreta. A vedação abrange TODOS os aspectos mencionados (moeda, modalidade e local de pagamento, entre outros), não apenas a moeda isoladamente."
+    },
+    fundamento: "Lei 14.133/2021 — vedação ao tratamento diferenciado entre empresas brasileiras e estrangeiras nas licitações.",
+    caqui: "Empresa brasileira e estrangeira jogam com as mesmas regras comerciais na licitação — moeda, forma e local de pagamento não podem ser usados para discriminar, nem com desculpa de financiamento internacional envolvido."
+  },
+  {
+    num: 20, exame: "Questão inédita (estilo FGV)",
+    titulo: "Defesa do Agente Público que Seguiu Parecer Jurídico",
+    enunciado: "Um servidor, ao conduzir determinada contratação, seguiu estritamente a orientação constante em parecer jurídico oficial do órgão de assessoramento jurídico. Posteriormente, esse ato foi questionado em processo administrativo, e ficou comprovado nos autos que o servidor, apesar de citar o parecer, na verdade agiu dolosamente em conluio com o contratado para causar prejuízo ao erário.",
+    comando: "Sobre a possibilidade de representação do servidor pela advocacia pública nesse cenário, à luz da Lei 14.133/2021, assinale a afirmativa correta.",
+    gabarito: "B",
+    alternativas: {
+      A: "A representação pela advocacia pública é obrigatória sempre que houver um parecer jurídico citado no processo, independentemente de qualquer outra circunstância.",
+      B: "A representação pela advocacia pública não se aplica quando houver provas da prática de atos ilícitos dolosos constantes nos autos do processo administrativo ou judicial, como no caso narrado.",
+      C: "A representação é sempre vedada quando o servidor já não ocupa mais o cargo em que praticou o ato questionado.",
+      D: "A existência de parecer jurídico é irrelevante para a defesa institucional do servidor, que depende exclusivamente de sua boa reputação funcional."
+    },
+    feedbacks: {
+      A: "Incorreta. A representação pressupõe que o agente tenha agido com ESTRITA observância da orientação do parecer, de boa-fé — não é automática pelo simples fato de existir um parecer no processo.",
+      B: "Correta! A possibilidade de representação pela advocacia pública NÃO se aplica quando houver provas da prática de atos ilícitos DOLOSOS constantes nos autos do processo administrativo ou judicial — exatamente o cenário de conluio doloso descrito.",
+      C: "Incorreta. A lei prevê expressamente que a representação se aplica INCLUSIVE quando o agente público não mais ocupa o cargo em que praticou o ato questionado — não há essa vedação automática.",
+      D: "Incorreta. A existência de parecer jurídico oficial seguido com estrita observância é justamente o que fundamenta a possibilidade de representação institucional do agente de boa-fé."
+    },
+    fundamento: "Lei 14.133/2021 — representação do agente público pela advocacia pública, ressalvada a hipótese de atos ilícitos dolosos comprovados nos autos.",
+    caqui: "Parecer jurídico protege quem age de boa-fé seguindo a orientação oficial — mas não vira escudo pra quem usa o parecer como fachada pra fraude dolosa comprovada."
+  }
+];
+
+let current = 0;
+const estado = Array(QUESTOES.length).fill(null);
+
+function init() {
+  const nav = document.getElementById('nav-wrap');
+  const container = document.getElementById('questions-container');
+  QUESTOES.forEach((q, i) => {
+    const nb = document.createElement('button');
+    nb.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    nb.textContent = i + 1;
+    nb.onclick = () => goTo(i);
+    nb.id = 'nav-' + i;
+    nav.appendChild(nb);
+    const card = document.createElement('div');
+    card.className = 'q-card' + (i === 0 ? ' visible' : '');
+    card.id = 'card-' + i;
+    card.innerHTML = buildCard(q, i);
+    container.appendChild(card);
+  });
+  updatePagination();
+  updateScore();
+}
+
+function buildCard(q, i) {
+  const alts = Object.entries(q.alternativas).map(([letra, texto]) =>
+    `<button class="alt-btn" onclick="responder(${i}, '${letra}', this)" data-letra="${letra}">
+      <span class="alt-letter">${letra}</span>
+      <span class="alt-text">${texto}</span>
+    </button>`
+  ).join('');
+  return `
+    <div class="q-header">
+      <span class="q-num">Questão ${q.num}</span>
+      ${q.exame ? `<span class="q-exame">${q.exame}</span>` : ''}
+    </div>
+    <h2 class="q-titulo">${q.titulo}</h2>
+    <div class="enunciado">${q.enunciado}</div>
+    <p class="comando">${q.comando}</p>
+    <div class="alternativas" id="alts-${i}">${alts}</div>
+    <div class="feedback" id="fb-${i}"></div>
+    <div class="fundamento-box" id="fund-${i}">
+      <h4>📖 Fundamento legal</h4>
+      ${q.fundamento}
+    </div>
+    <div class="caqui-box" id="caqui-${i}">
+      <h4>🍊 Explicação didática do Professor Caqui</h4>
+      ${q.caqui}
+    </div>
+    <div class="card-actions">
+      <div class="btn-group">
+        <button class="btn azul" id="btn-fund-${i}" onclick="toggleFund(${i})">Ver fundamento legal</button>
+        <button class="btn caqui" id="btn-caqui-${i}" onclick="toggleCaqui(${i})">Explicação do Prof. Caqui</button>
+        <button class="btn" id="btn-reset-${i}" onclick="resetQ(${i})">↺ Tentar novamente</button>
+      </div>
+      <span class="status-text" id="status-${i}"></span>
+    </div>`;
+}
+
+function responder(idx, letra, btn) {
+  if (estado[idx] !== null) return;
+  estado[idx] = letra;
+  const q = QUESTOES[idx];
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b => {
+    b.disabled = true;
+    if (b.dataset.letra === q.gabarito) b.classList.add('correct');
+    if (b.dataset.letra === letra && letra !== q.gabarito) b.classList.add('wrong');
+  });
+  const acertou = letra === q.gabarito;
+  const fb = document.getElementById('fb-' + idx);
+  fb.className = 'feedback show ' + (acertou ? 'acerto' : 'erro');
+  fb.innerHTML = `<strong>${acertou ? '✓ Correta!' : '✗ Incorreta.'}</strong> ${q.feedbacks[letra]}`;
+  document.getElementById('status-' + idx).textContent = acertou ? 'Acerto!' : 'Gabarito: ' + q.gabarito;
+  document.getElementById('btn-reset-' + idx).className = 'btn show';
+  document.getElementById('btn-fund-' + idx).className = 'btn azul show';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui show';
+  const navBtn = document.getElementById('nav-' + idx);
+  navBtn.classList.remove('active');
+  navBtn.classList.add(acertou ? 'correto' : 'errado');
+  if (idx === current) navBtn.classList.add('active');
+  updateScore();
+}
+
+function toggleFund(idx) {
+  const box = document.getElementById('fund-' + idx);
+  const btn = document.getElementById('btn-fund-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'fundamento-box' : 'fundamento-box show';
+  btn.textContent = visible ? 'Ver fundamento legal' : 'Ocultar fundamento';
+}
+
+function toggleCaqui(idx) {
+  const box = document.getElementById('caqui-' + idx);
+  const btn = document.getElementById('btn-caqui-' + idx);
+  const visible = box.classList.contains('show');
+  box.className = visible ? 'caqui-box' : 'caqui-box show';
+  btn.textContent = visible ? 'Explicação do Prof. Caqui' : 'Ocultar explicação';
+}
+
+function resetQ(idx) {
+  estado[idx] = null;
+  document.querySelectorAll(`#alts-${idx} .alt-btn`).forEach(b => { b.disabled = false; b.className = 'alt-btn'; });
+  document.getElementById('fb-' + idx).className = 'feedback';
+  document.getElementById('fund-' + idx).className = 'fundamento-box';
+  document.getElementById('btn-fund-' + idx).className = 'btn azul';
+  document.getElementById('btn-fund-' + idx).textContent = 'Ver fundamento legal';
+  document.getElementById('caqui-' + idx).className = 'caqui-box';
+  document.getElementById('btn-caqui-' + idx).className = 'btn caqui';
+  document.getElementById('btn-caqui-' + idx).textContent = 'Explicação do Prof. Caqui';
+  document.getElementById('btn-reset-' + idx).className = 'btn';
+  document.getElementById('status-' + idx).textContent = '';
+  document.getElementById('nav-' + idx).className = 'nav-btn' + (idx === current ? ' active' : '');
+  updateScore();
+}
+
+function goTo(idx) {
+  document.getElementById('card-' + current).classList.remove('visible');
+  document.getElementById('nav-' + current).classList.remove('active');
+  current = idx;
+  document.getElementById('card-' + current).classList.add('visible');
+  document.getElementById('nav-' + current).classList.add('active');
+  updatePagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navPage(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < QUESTOES.length) goTo(next);
+}
+
+function updatePagination() {
+  document.getElementById('pg-info').textContent = (current + 1) + ' de ' + QUESTOES.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === QUESTOES.length - 1;
+}
+
+function updateScore() {
+  const respondidas = estado.filter(e => e !== null).length;
+  const acertos = estado.filter((e, i) => e === QUESTOES[i].gabarito).length;
+  const erros = respondidas - acertos;
+  document.getElementById('sc-total').textContent = respondidas;
+  document.getElementById('sc-acertos').textContent = acertos;
+  document.getElementById('sc-erros').textContent = erros;
+  const pct = Math.round((respondidas / QUESTOES.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = respondidas + ' de ' + QUESTOES.length + ' respondidas';
+}
+
+init();
+</script>
+</body>
+</html>
